@@ -181,7 +181,9 @@ def extract_structured_label_data(image_bytes: bytes) -> dict:
         try:
             client = genai.Client(api_key=api_key)
             candidate_models = [
-                os.getenv("OCR_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
+                os.getenv("OCR_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash",
+                "gemini-2.5-flash",
+                "gemini-2.5-flash-lite",
                 "gemini-2.0-flash",
                 "gemini-2.0-flash-lite",
                 "gemini-flash-latest"
