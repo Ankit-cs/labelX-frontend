@@ -4,7 +4,7 @@ Inspired by Ingredient_Check_AI (rag_pipeline.py)
 Normalizes obscure scientific, botanical, and cosmetic INCI names into statutory allergen categories.
 """
 
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional, Tuple, Any
 from pydantic import BaseModel
 import re
 
