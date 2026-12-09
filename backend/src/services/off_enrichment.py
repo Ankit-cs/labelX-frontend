@@ -75,6 +75,7 @@ class OpenFoodFactsClient:
             "found": True,
             "product_name": prod.get("product_name") or prod.get("product_name_en") or "Identified OFF Product",
             "brands": prod.get("brands") or "Verified Manufacturer",
+            "ingredients_text": prod.get("ingredients_text_en") or prod.get("ingredients_text") or "",
             "nova_group": nova_group,
             "nova_desc": nova_labels.get(nova_group, "NOVA Classification Not Available"),
             "nutri_score": nutri_score or "Not Rated",
