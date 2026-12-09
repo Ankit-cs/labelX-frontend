@@ -82,18 +82,17 @@ def init_db():
 init_db()
 
 def get_db():
+    db = None
     try:
         db = SessionLocal()
-        yield db
     except Exception as e:
         print(f"Notice: Primary DB session failed ({e}), routing to local SQLite fallback.")
-        fallback_db = FallbackSessionLocal()
-        try:
-            yield fallback_db
-        finally:
-            fallback_db.close()
+        db = FallbackSessionLocal()
+    try:
+        yield db
     finally:
-        try:
-            db.close()
-        except:
-            pass
+        if db is not None:
+            try:
+                db.close()
+            except Exception:
+                pass

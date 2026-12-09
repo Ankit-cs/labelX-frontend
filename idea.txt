@@ -1,0 +1,2 @@
+Proejct 6:
+Label Analyzer is an AI-powered tool that helps users understand complex ingredient labels on skincare and cosmetic products. It extracts text from product images using OCR and analyzes ingredients using a safety database. Each ingredient is classified as Safe, Caution, or High Risk, and a safety score is generated. The tool provides clear recommendations based on skin type, helping users make safer and more informed decisions.

@@ -21,14 +21,14 @@ export function Landing({ onEnter }: { onEnter: (view: View) => void }) {
       <section aria-label="intro" className="pb-16 pt-6 sm:pt-10">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:gap-6">
           <div>
-            <p className="label-caps">AI-POWERED COSMETIC INGREDIENT ANALYZER</p>
+            <p className="label-caps">CONSUMER PRODUCT & INGREDIENT LABEL ANALYZER</p>
             <h1 className="mt-6 max-w-[15ch] font-display text-[clamp(44px,7.4vw,92px)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink">
-              Understand your cosmetics.
+              Understand your product labels.
               <br />
               <span className="text-inksoft">Instantly.</span>
             </h1>
             <p className="mt-7 max-w-[52ch] text-[17px] leading-relaxed text-inksoft">
-              Label Analyzer is an AI-powered tool that helps you understand complex ingredient labels on skincare and cosmetic products. We extract text from product images using OCR and analyze every ingredient against our safety database to help you make safer and more informed decisions.
+              Label Analyzer helps you decode complex ingredient lists, additives, and nutrition facts on packaged foods, beverages, and everyday consumer products using offline OCR and safety database analysis.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <InkButton onClick={() => onEnter("upload")} ariaLabel="Analyze a label" arrow className="h-11 px-5 text-[14px]">
@@ -56,13 +56,13 @@ export function Landing({ onEnter }: { onEnter: (view: View) => void }) {
             {
               n: "01",
               t: "Extract Text",
-              d: "Upload a picture of your cosmetic product label. Our OCR engine accurately extracts all complex ingredient names from the image.",
+              d: "Upload a picture of any product label. Our offline OCR engine accurately extracts all ingredient names, E-codes, and nutrition facts from the image.",
               code: "extract(image.ocr)",
             },
             {
               n: "02",
               t: "Analyze",
-              d: "Each ingredient is matched against our comprehensive safety database, evaluating toxicity, allergens, and skin-type compatibility.",
+              d: "Each ingredient is matched against our comprehensive safety database, evaluating toxicity, allergens, and health compatibility.",
               code: "analyze(ingredients)",
             },
             {

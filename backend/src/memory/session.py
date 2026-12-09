@@ -28,7 +28,7 @@ class SessionManager:
     If Redis is unavailable, falls back to in-memory only.
     """
 
-    def __init__(self, redis_client=None, use_redis: bool = True):
+    def __init__(self, redis_client=None, use_redis: bool = False):
         """
         Initialize session manager
 

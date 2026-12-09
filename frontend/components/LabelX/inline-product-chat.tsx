@@ -21,10 +21,16 @@ export function InlineProductChat({
   category = "Packaged Food",
   claims = []
 }: InlineProductChatProps) {
+  const isRawFilename =
+    !productName ||
+    /^(image|img|photo|screenshot|scan|offline ocr)/i.test(productName.trim()) ||
+    /\d+x\d+/i.test(productName);
+  const displayProduct = isRawFilename ? "this scanned product" : productName;
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: `Hello! I'm your **#LabelPadhegaIndia Product Safety Assistant**. Ask me anything about this **${productName}** — from diabetic sugar spikes and refined palm oil to pediatric azo dye risks and safe alternatives.`
+      content: `Hello! I'm your LabelX Product Safety Assistant. Ask me anything about ${displayProduct} — from ingredient risks and allergens to nutrition impact and safer alternatives.`
     }
   ]);
   const [input, setInput] = useState("");

@@ -42,13 +42,13 @@ export function WhyPage({ onEnter }: { onEnter: (v: View) => void }) {
       <section aria-label="why Label Analyzer exists" className="pb-16 pt-4 text-center sm:pt-8">
         <p className="label-caps">why Label Analyzer exists</p>
         <h1 className="mx-auto mt-7 max-w-[24ch] text-balance font-display text-[clamp(32px,4.8vw,56px)] font-semibold leading-[1.08] tracking-[-0.03em] text-ink">
-          Cosmetic labels are designed to be confusing.
+          Product labels are designed to be confusing.
         </h1>
         <div className="mx-auto mt-9 max-w-[60ch] space-y-5 text-left text-[16px] leading-[1.75] text-inksoft">
           <p>
-            Chemical names are long, complex, and impossible to memorize. Brands hide behind complex 
-            INCI (International Nomenclature of Cosmetic Ingredients) nomenclature. You look at the back 
-            of a bottle and see 30 different compounds, but the only question that matters is —{" "}
+            Chemical names are long, complex, and impossible to memorize. Brands hide behind obscure 
+            E-codes, INS numbers, and technical nomenclature. You look at the back 
+            of a package and see 30 different compounds, but the only question that matters is —{" "}
             <em className="text-ink not-italic underline decoration-cleared/40 decoration-1 underline-offset-4">
               is this actually safe for my body?
             </em>{" "}
@@ -78,10 +78,10 @@ export function WhyPage({ onEnter }: { onEnter: (v: View) => void }) {
           <p className="mt-4 max-w-[62ch] text-[15px] leading-[1.8] text-inksoft">
             Label Analyzer never asks the brand whether it is honest. It extracts the raw ingredient manifest, 
             checks it against the FDA and global safety rules, stamps what passes, and flags what does not — 
-            every decision written down. We apply exactly that protocol to personal care: the user does not 
+            every decision written down. We apply that protocol to everyday consumer products: the user does not 
             rely on trust. They get a{" "}
             <span className="font-semibold text-ink">scientific safety profile</span> — a clear 
-            breakdown that says exactly what is inside, matched to their skin type — and every chemical 
+            breakdown that says exactly what is inside, matched to their health & allergen profile — and every chemical 
             is checked against clinical literature in plain, auditable code.
           </p>
           <div className="mt-6 grid gap-px bg-line md:grid-cols-3">
@@ -92,11 +92,11 @@ export function WhyPage({ onEnter }: { onEnter: (v: View) => void }) {
               },
               {
                 t: "cross-referenced",
-                d: "Every extracted chemical is mapped to its INCI standard name and queried against a global safety database.",
+                d: "Every extracted chemical is mapped to its standard name or E-code and queried against a global safety database.",
               },
               {
                 t: "personalized",
-                d: "Safety scores aren't generic. Ingredients are evaluated based on your specific skin type and known sensitivities.",
+                d: "Safety scores aren't generic. Ingredients are evaluated based on your specific dietary, allergen, and health profile.",
               },
             ].map((p) => (
               <div key={p.t} className="bg-card px-4 py-4">
@@ -134,7 +134,7 @@ export function WhyPage({ onEnter }: { onEnter: (v: View) => void }) {
           {/* the four moves, in order */}
           <div className="mt-3 grid gap-px bg-line md:grid-cols-4">
             {[
-              ["01", "the upload", "The user snaps a photo of the back of their cosmetic product. The image is pre-processed for clarity and contrast."],
+              ["01", "the upload", "The user snaps a photo of the back of any packaged product. The image is pre-processed for clarity and contrast."],
               ["02", "the extraction", "A vision model extracts the raw text. Comma-separated strings are split, cleaned, and normalized to standard chemical names."],
               ["03", "the safety gate", "Each ingredient is queried against our global safety database. Toxicity, comedogenic ratings, and allergen warnings are pulled instantly."],
               ["04", "the final profile", "A beautiful, color-coded safety profile is generated. The user instantly sees what's safe, what's risky, and why."],

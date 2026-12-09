@@ -10,7 +10,6 @@ import { AgentConsensusInspector } from "./agent-consensus";
 import { RoutineLayeringSimulator } from "./routine-layering";
 
 import { CompliancePanel } from "./compliance-panel";
-import { ScenarioSimulator } from "./scenario-simulator";
 import { AllergenMatrix } from "./allergen-matrix";
 import { NovaProcessingView } from "./nova-processing";
 import { ChemicalDictionary } from "./chemical-dictionary";
@@ -28,6 +27,9 @@ import { FoodDiaryDrawer } from "./food-diary-drawer";
 import { LabelPadhegaCard } from "./label-padhega-card";
 import { TemporalImpactsCard } from "./temporal-impacts";
 import { InlineProductChat } from "./inline-product-chat";
+import { ChemicalInspectorModal } from "./chemical-inspector-modal";
+import { ComplianceRiskDashboard } from "./compliance-risk-dashboard";
+import { ProductComparePanel } from "./product-compare-panel";
 
 const DIETARY_CONDITIONS_PRESETS = [
   { id: "Diabetic", label: "Diabetic & Glycemic Control", badge: "Glycemic", desc: "Flags hidden sugars, maltodextrin (GI 185), and liquid syrups" },
@@ -79,6 +81,8 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [extractedText, setExtractedText] = useState("");
   const [busyOcr, setBusyOcr] = useState(false);
+  const [inspectedChemical, setInspectedChemical] = useState<string | null>(null);
+  const [customAllergies, setCustomAllergies] = useState("");
   const [busyAnalysis, setBusyAnalysis] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [structuredData, setStructuredData] = useState<any>(null);
@@ -272,7 +276,13 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         body: formData,
       });
 
-      const data = await res.json();
+      const chatRawText = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(chatRawText);
+      } catch {
+        throw new Error(`Chat endpoint returned non-JSON (${res.status}): ${chatRawText.slice(0, 120)}`);
+      }
 
       if (!res.ok || !data.ok) {
         const errorMsg = data.error || data.detail || `Extraction failed with status ${res.status}`;
@@ -359,7 +369,10 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
           adapter: "naive",
           skin_type: "normal",
           expertise_level: "beginner",
-          allergies: [],
+          allergies: customAllergies
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
           routine: [],
           season: "all",
           user_id: undefined,
@@ -368,7 +381,13 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
           active_medications: lensMeds
         }),
       });
-      const data = await res.json();
+      const chatRawText = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(chatRawText);
+      } catch {
+        throw new Error(`Chat endpoint returned non-JSON (${res.status}): ${chatRawText.slice(0, 120)}`);
+      }
       
       // Find the agent response in events
       const agentMsg = data.events?.find((e: any) => e.role === "agent" && e.text);
@@ -427,7 +446,13 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requests)
       });
-      const data = await res.json();
+      const chatRawText = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(chatRawText);
+      } catch {
+        throw new Error(`Chat endpoint returned non-JSON (${res.status}): ${chatRawText.slice(0, 120)}`);
+      }
       setBatchResults(data.batch_results || []);
     } catch (e) {
       console.error(e);
@@ -565,7 +590,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                 <div className="rounded-[8px] bg-sage/10 p-4 border border-sage/20 flex gap-3 items-center">
                   <span className="size-2 rounded-full bg-sage animate-ping shrink-0" />
                   <div>
-                    <p className="text-[13px] font-medium text-ink">Running Gemini Vision OCR...</p>
+                    <p className="text-[13px] font-medium text-ink">Running Offline RapidOCR...</p>
                     <div className="mt-1 text-[12px] text-inksoft">
                       <OcrFunFact />
                     </div>
@@ -576,8 +601,20 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
           </div>
 
           {/* Diagnostic Pathology & Dietary Lenses Toolbar */}
-          <div className="pt-4 border-t border-line/40">
+          <div className="pt-4 border-t border-line/40 space-y-4">
             <DietaryLensesToolbar activeLens={activeLens} onSelectLens={setActiveLens} />
+            <div>
+              <label className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-inksoft mb-1.5">
+                Personal Allergies &amp; Ingredients to Avoid (comma separated)
+              </label>
+              <input
+                type="text"
+                value={customAllergies}
+                onChange={(e) => setCustomAllergies(e.target.value)}
+                placeholder="e.g. Peanuts, Gluten, Palm Oil, MSG, Red 40, Lactose"
+                className="w-full rounded-[4px] border border-line2 bg-card px-3 py-2 text-[13px] text-ink placeholder:text-inksoft/60 focus:border-ink/40 focus:outline-none"
+              />
+            </div>
           </div>
 
           {/* Extracted Text */}
@@ -836,6 +873,13 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                           </div>
                           <p className="text-[12px] text-inksoft mt-1">{ing.reasoning}</p>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setInspectedChemical(ing.name)}
+                          className="shrink-0 rounded-[4px] border border-line bg-paper2 px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-ink hover:text-paper transition-colors"
+                        >
+                          Visualize Structure
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -1049,14 +1093,6 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                 />
               </div>
 
-              {/* Interactive What-If Reformulation Simulator */}
-              <div className="mt-5">
-                <ScenarioSimulator 
-                  initialLabelData={structuredData?.compliance?.label_data}
-                  initialScore={structuredData?.compliance?.risk_score?.overall_score || structuredData?.overall_score || 80}
-                />
-              </div>
-
               {/* In-Line Product Safety Q&A Chatbot (IngreScan AI architecture) */}
               <div className="mt-5">
                 <InlineProductChat
@@ -1066,6 +1102,24 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                   claims={structuredData?.marketing_claims || []}
                 />
               </div>
+
+              <ChemicalInspectorModal
+                chemicalName={inspectedChemical}
+                onClose={() => setInspectedChemical(null)}
+              />
+
+              {/* Executive Compliance & Risk Dashboard + Enterprise Batch Intelligence (Auto-opens with real scan data) */}
+              <ComplianceRiskDashboard
+                structuredData={structuredData}
+                extractedText={extractedText}
+                onInspectChemical={(name) => setInspectedChemical(name)}
+              />
+
+              {/* Side-by-Side Product Comparison Window */}
+              <ProductComparePanel
+                currentProductName={file?.name?.replace(/\.[^/.]+$/, "") || structuredData?.ethics?.brand || "Product A (Current Scan)"}
+                currentIngredientsText={extractedText}
+              />
 
               <div className="mt-5 rounded-[6px] bg-paper2/50 p-5 text-[14px] leading-relaxed text-ink shadow-sm ring-1 ring-line">
                 <div dangerouslySetInnerHTML={{ __html: result.replace(/\n/g, '<br/>') }} />
@@ -1281,7 +1335,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
 
               <div className="absolute bottom-16 inset-x-0 text-center pointer-events-none">
                 <span className="px-3 py-1.5 rounded-full bg-black/60 text-[12px] text-white/90 backdrop-blur-md">
-                  Align cosmetic ingredient text within frame
+                  Align product ingredient text within frame
                 </span>
               </div>
             </div>
@@ -1333,7 +1387,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-line text-[11px] text-inksoft">
-                <span>Database: CIR / EU Cosmetic Annex / FDA</span>
+                <span>Database: FSSAI / EFSA / FDA / PubChem</span>
                 <span className="text-emerald-600 font-semibold flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" /> Verified Grounded
                 </span>

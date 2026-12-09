@@ -68,7 +68,7 @@ class CriticAgent:
         try:
             model_name = os.getenv("CRITIC_MODEL") or os.getenv("GEMINI_MODEL") or "gemini-3.8-flash"
             response = None
-            for m in [model_name, "gemini-2.0-flash", "gemini-2.0-flash-lite"]:
+            for m in dict.fromkeys([model_name, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"]):
                 try:
                     response = self.client.models.generate_content(
                         model=m,

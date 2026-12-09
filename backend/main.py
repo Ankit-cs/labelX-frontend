@@ -377,7 +377,7 @@ async def analyze_ingredients(request: AnalysisRequest, db: Session = Depends(ge
         flagged_names = [a.name for a in compliance_additives] or [h.get("name", "") for h in hazard_matches] or ingredients[:3]
         clean_alts = recommend_clean_alternatives(
             category=classification["category"],
-            problematic_ingredients=flagged_names
+            harmful_additives=flagged_names
         )
 
         # 18. Diet-Lens Stanford Multi-Condition Verdict Gatekeeper

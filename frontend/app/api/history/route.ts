@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
         "Connection": "close"
       },
       cache: "no-store",
-      signal: AbortSignal.timeout(2500)
+      signal: AbortSignal.timeout(8000)
     });
 
     if (!backendRes.ok) {

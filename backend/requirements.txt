@@ -4,10 +4,6 @@ requests
 beautifulsoup4
 lxml
 
-# Scraping (advanced)
-selenium
-webdriver-manager
-
 # Data processing
 pandas
 numpy
@@ -16,43 +12,29 @@ numpy
 sentence-transformers
 faiss-cpu
 
-# LangChain/LangGraph
+# LangChain / LangGraph / Gemini
 langchain
 langgraph
 langchain-google-genai
 langchain-community
 google-genai
 
-# Tools
+# Web Search Fallback
 tavily-python
 
-# Memory
-redis
-
-# Observability
-langsmith
-
-# Evaluation (Removed temporarily due to Python 3.14 build errors)
-# ragas
-# datasets
-
-# API (Added for Backend)
+# API Server
 fastapi
 uvicorn
 pydantic
 python-multipart
 
-# OCR & Image Processing
-pytesseract
+# Offline OCR & Image Processing
+rapidocr-onnxruntime
 Pillow
 
-# Utilities
+# Utilities & Database
 rapidfuzz
 tqdm
 tenacity
 SQLAlchemy
-psycopg2-binary
-alembic
-celery
-pytest  
- 
+pytest
