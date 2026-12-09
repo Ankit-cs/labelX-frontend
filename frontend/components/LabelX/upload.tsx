@@ -319,14 +319,20 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
     if (!barcodeInput.trim()) return;
     setBusyBarcode(true);
     try {
-      const res = await fetch(`http://127.0.0.1:8000/barcode/${barcodeInput.trim()}`);
-      if (res.ok) {
-        const prod = await res.json();
-        const brand = prod.brand || prod.brands || "";
+      const res = await fetch(`/api/barcode?code=${encodeURIComponent(barcodeInput.trim())}`);
+      const rawText = await res.text();
+      const payload = JSON.parse(rawText);
+      if (res.ok && payload.ok && payload.data) {
+        const prod = payload.data;
+        const brand = prod.brand || prod.brands || "Unknown";
         const name = prod.product_name || prod.name || "Scanned Product";
-        const ings = prod.ingredients_text || prod.ingredients || "";
-        const formatted = `Brand: ${brand}\nProduct: ${name}\nBarcode: ${barcodeInput.trim()}\n\nIngredients: ${ings}`;
+        const rawIngs = prod.ingredients_text || prod.ingredients || "";
+        const ings = Array.isArray(rawIngs) ? rawIngs.join(", ") : String(rawIngs);
+        const formatted = `Brand: ${brand}\nProduct: ${name}\nBarcode: ${barcodeInput.trim()}\nIngredients: ${ings}`;
         setExtractedText(formatted);
+        if (ings.trim()) {
+          handleAnalyze(formatted, Array.isArray(rawIngs) ? rawIngs : undefined);
+        }
       } else {
         alert("Barcode not found in Open Food Facts. Try uploading a label photo instead.");
       }
