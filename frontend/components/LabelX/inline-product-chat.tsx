@@ -23,7 +23,7 @@ export function InlineProductChat({
 }: InlineProductChatProps) {
   const isRawFilename =
     !productName ||
-    /^(image|img|photo|screenshot|scan|offline ocr)/i.test(productName.trim()) ||
+    /^(image|img|photo|screenshot|scan|offline ocr|whatsapp)/i.test(productName.trim()) ||
     /\d+x\d+/i.test(productName);
   const displayProduct = isRawFilename ? "this scanned product" : productName;
 
@@ -39,7 +39,7 @@ export function InlineProductChat({
 
   const suggestedPrompts = [
     "Is this safe for daily consumption?",
-    "Why is maltodextrin bad for diabetics?",
+    "Tell me more about this product and its ingredients",
     "Is this safe for young children?",
     "What whole-food alternative can I use?"
   ];

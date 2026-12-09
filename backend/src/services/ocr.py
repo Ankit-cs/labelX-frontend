@@ -37,8 +37,12 @@ def preprocess_image_for_ocr(image_bytes: bytes) -> tuple:
     if image.mode in ("RGBA", "LA", "P"):
         image = image.convert("RGB")
 
-    max_dimension = 1280
-    if max(image.size) > max_dimension:
+    max_dimension = 2048
+    if max(image.size) < 1500:
+        scale = min(2.0, 2048.0 / max(image.size))
+        new_size = (int(image.width * scale), int(image.height * scale))
+        image = image.resize(new_size, Image.Resampling.LANCZOS)
+    elif max(image.size) > max_dimension:
         image.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
 
     enhancer = ImageEnhance.Contrast(image)
@@ -122,16 +126,25 @@ def _parse_ingredients(sanitized: str) -> list[str]:
                 stop_idx = f_idx
         ing_block = sub[:stop_idx].strip()
     else:
-        # Fallback: take comma-heavy lines if "Ingredients" header was cropped
-        comma_lines = [ln.strip() for ln in sanitized.splitlines() if ln.count(",") >= 2]
-        ing_block = ", ".join(comma_lines) if comma_lines else sanitized
+        # Fallback: parse all lines if "Ingredients" header was missed on curved packaging
+        ing_block = sanitized
 
     raw_items = re.split(r"[,;•\n]+", ing_block)
+    noise_patterns = re.compile(
+        r"^(?:nutrients?|qty/?serving|energy|total\s*(?:carbohydrat\w*|sugar|fat)|added\s*sugar|"
+        r"protein|saturated\s*fat|trans\s*fat|sodium\*?|duration\s*of\s*usage|storage|broken|"
+        r"not\s*for\s*medicinal\s*use|\d+(?:\.\d+)?\s*(?:k?cal|g|mg|mcg|iu|%)\.?|"
+        r"\d{4,}|.*(?:country|county)\s*of\s*origin.*|.*(?:lic|uc)\.?no.*|.*\+91.*|.*number.*)$",
+        re.IGNORECASE,
+    )
     ingredients = []
     seen = set()
     for item in raw_items:
         cleaned = item.strip(" .:-*•()")
-        if len(cleaned) > 2 and cleaned.lower() not in seen:
+        compact = re.sub(r"\s+", "", cleaned).lower()
+        if len(cleaned) <= 2 or noise_patterns.match(cleaned) or noise_patterns.match(compact):
+            continue
+        if cleaned.lower() not in seen:
             seen.add(cleaned.lower())
             ingredients.append(cleaned)
     return ingredients

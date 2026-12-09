@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { X, FlaskConical, ExternalLink, Loader2, Box, Image as ImageIcon, CheckCircle2, AlertTriangle, Info } from "lucide-react";
+import { X, FlaskConical, ExternalLink, Loader2, Box, Image as ImageIcon, CheckCircle2, AlertTriangle, Info, Plus, Minus, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 
 interface ChemicalInspectorModalProps {
   chemicalName: string | null;
@@ -109,7 +109,9 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
   const [wikiSummary, setWikiSummary] = useState<string | null>(null);
   const [imgError, setImgError] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const viewerRef = useRef<HTMLDivElement>(null);
+  const glViewerRef = useRef<any>(null);
 
   const cleanName = chemicalName
     ? chemicalName
@@ -190,6 +192,7 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
         const viewer = $3Dmol.createViewer(viewerRef.current, {
           backgroundColor: "#0f1115",
         });
+        glViewerRef.current = viewer;
         viewer.addModel(sdfData, "sdf");
         viewer.setStyle({}, { stick: { radius: 0.16, colorscheme: "Jmol" }, sphere: { scale: 0.28, colorscheme: "Jmol" } });
         viewer.zoomTo();
@@ -202,8 +205,23 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
 
     return () => {
       disposed = true;
+      glViewerRef.current = null;
     };
-  }, [viewMode, sdfData]);
+  }, [viewMode, sdfData, expanded]);
+
+  const handleZoom = (factor: number) => {
+    if (glViewerRef.current) {
+      glViewerRef.current.zoom(factor);
+      glViewerRef.current.render();
+    }
+  };
+
+  const handleResetView = () => {
+    if (glViewerRef.current) {
+      glViewerRef.current.zoomTo();
+      glViewerRef.current.render();
+    }
+  };
 
   if (!chemicalName) return null;
 
@@ -213,7 +231,7 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[8px] border border-line bg-card p-5 shadow-2xl">
+      <div className={`relative max-h-[92vh] w-full overflow-y-auto rounded-[8px] border border-line bg-card p-5 shadow-2xl transition-all ${expanded ? "max-w-4xl" : "max-w-xl"}`}>
         <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4 text-ink" />
@@ -257,9 +275,44 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
               <ImageIcon className="h-3 w-3" /> 2D Structure
             </button>
           </div>
-          {viewMode === "3d" && sdfData && (
-            <span className="font-mono text-[10px] text-inksoft">Drag to rotate · Scroll to zoom</span>
-          )}
+          <div className="flex items-center gap-1.5">
+            {viewMode === "3d" && sdfData && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleZoom(1.25)}
+                  title="Zoom In (+)"
+                  className="rounded-[4px] border border-line bg-paper px-2 py-1 text-[11px] font-bold text-ink hover:bg-ink hover:text-paper"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleZoom(0.8)}
+                  title="Zoom Out (-)"
+                  className="rounded-[4px] border border-line bg-paper px-2 py-1 text-[11px] font-bold text-ink hover:bg-ink hover:text-paper"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetView}
+                  title="Reset View"
+                  className="rounded-[4px] border border-line bg-paper px-2 py-1 text-[11px] font-bold text-ink hover:bg-ink hover:text-paper"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setExpanded((e) => !e)}
+              title={expanded ? "Collapse" : "Expand"}
+              className="rounded-[4px] border border-line bg-paper px-2 py-1 text-[11px] font-bold text-ink hover:bg-ink hover:text-paper"
+            >
+              {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            </button>
+          </div>
         </div>
 
         <div className="mt-3 flex flex-col items-center">
@@ -270,7 +323,7 @@ export function ChemicalInspectorModal({ chemicalName, onClose }: ChemicalInspec
           ) : viewMode === "3d" && sdfData ? (
             <div
               ref={viewerRef}
-              className="relative h-60 w-full overflow-hidden rounded-[6px] border border-line bg-[#0f1115]"
+              className={`relative w-full overflow-hidden rounded-[6px] border border-line bg-[#0f1115] ${expanded ? "h-96" : "h-60"}`}
             />
           ) : !imgError ? (
             <div className="flex h-52 w-full items-center justify-center rounded-[6px] border border-line bg-white p-3">

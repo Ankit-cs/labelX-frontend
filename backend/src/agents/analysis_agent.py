@@ -188,15 +188,13 @@ class AnalysisAgent:
         }.get(expertise_level, "Use clear, accessible language.")
 
         # Build base prompt
-        prompt = f"""You are a cosmetic ingredient safety analyst. Generate a personalized safety analysis report.
+        prompt = f"""You are a consumer product, food, and chemical ingredient safety analyst. Generate a personalized safety analysis report.
 
 USER PROFILE:
 - Name: {user_name}
-- Skin Type: {skin_type}
 - Expertise Level: {expertise_level}
 - Allergens/Ingredients to Avoid: {', '.join(allergies) if allergies else 'None'}
-- Current Routine: {', '.join(routine) if routine else 'None'}
-- Personal Color Season: {season if season else 'Unknown'}
+- Current Routine/Stack: {', '.join(routine) if routine else 'None'}
 
 INGREDIENTS TO ANALYZE:
 {ingredient_summary}
@@ -205,20 +203,15 @@ INSTRUCTIONS:
 1. {tone_instruction}
 2. For EVERY SINGLE ingredient, you MUST provide ALL of the following in a TABLE format:
    - **Ingredient:** [Ingredient Name]
-   - **Purpose:** [What this ingredient does - moisturizer, preservative, etc.]
+   - **Purpose:** [What this ingredient does - sweetener, preservative, emulsifier, active nutrient, etc.]
    - **Safety Rating:** [1-10 scale, where 1=safest, 10=most concerning]
    - **Concerns:** [Specific safety concerns or "None known" if safe]
    - **Recommendation:** [SAFE / USE WITH CAUTION / AVOID]
 3. Cross-reference ALL ingredients with user's allergen/avoidance list: {', '.join(allergies) if allergies else 'none'}
 4. If any ingredient matches the user's list, mark it with "⚠️ ALLERGEN/INGREDIENT TO AVOID" in the Ingredient column and recommend AVOID
-   - IMPORTANT: Use the term "Allergen/Ingredient to Avoid" - this covers both true allergies and preference-based avoidance
-   - Reason: Some users have true allergies, others just prefer to avoid certain ingredients (e.g., alcohol-free or fragrance-free preference)
-5. Adapt recommendations based on skin type ({skin_type})
-6. Provide an overall verdict (SAFE TO USE / USE WITH CAUTION / AVOID)
-7. Check for conflicts between the analyzed ingredients and the user's current routine ({', '.join(routine) if routine else 'none'}).
-   - IMPORTANT: For example, Retinol conflicts with Vitamin C or AHA/BHA in the same application.
-8. Color Analysis Alert: If the user's Personal Color Season is provided, add a short note in the recommendations on how these ingredients relate to creating a healthy canvas for their {season if season else 'unknown'} color palette, if applicable.
-9. Keep the analysis concise and actionable
+5. Provide an overall verdict (SAFE TO USE / USE WITH CAUTION / AVOID)
+6. Check for conflicts between the analyzed ingredients and the user's current routine/stack ({', '.join(routine) if routine else 'none'}).
+7. Keep the analysis concise, scientific, and actionable.
 
 FORMAT EXAMPLE (FOLLOW THIS EXACTLY):
 ## Ingredient Analysis
