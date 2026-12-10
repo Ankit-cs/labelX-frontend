@@ -160,5 +160,64 @@
       "cardiac": "Caution for cardiac/hypertension profiles: 56 g saturated fat, 100 mg cholesterol, and 776 mg sodium per 100 g.",
       "additives": "Uses Annatto (INS 160b), a natural plant-derived food colorant, plus iodized salt. 0 g trans fat and 0 g added sugar."
     }
+  },
+  {
+    "id": "pintola-protein-oats",
+    "barcode": "",
+    "match_keywords": ["pintola", "texturized soy protein", "oats (43%", "whey protein concentrate"],
+    "brand_name": "Pintola",
+    "product_name": "Pintola High Protein Oats",
+    "category": "Breakfast & Oats",
+    "physical_state": "solid",
+    "net_volume": "400 g",
+    "mrp": null,
+    "fssai_license": null,
+    "ingredients": ["Oats (43%)", "Protein Blend (26%) (Texturized Soy Protein, Soy Protein Isolate, Whey Protein Concentrate)", "Dry Fruits", "Dark Chocolate", "Cocoa Solids"],
+    "allergens": ["Soy", "Milk (Whey)", "Oats (May contain Gluten traces)"],
+    "nutritional_info": {
+      "serving_size": "50 g",
+      "energy_kcal_per_100g": 395.0,
+      "protein_g_per_100g": 26.0,
+      "carbohydrates_g_per_100g": 52.0,
+      "dietary_fiber_g_per_100g": 8.5,
+      "sugar_g_per_100g": 6.0,
+      "total_fat_g_per_100g": 8.0,
+      "saturated_fat_g_per_100g": 2.5,
+      "sodium_mg_per_100g": 120.0
+    },
+    "consumption_advice": "Safe for daily breakfast/post-workout use (1 serving = 50 g/day).",
+    "qa_facts": {
+      "calories": "395 kcal per 100 g (~197.5 kcal per 50 g serving) with 26 g protein/100 g.",
+      "allergens": "Contains Soy (Soy Protein Isolate) and Milk (Whey Protein Concentrate)."
+    }
+  },
+  {
+    "id": "maaza-mango-drink",
+    "barcode": "",
+    "match_keywords": ["maaza", "mango pulp", "ins 330", "ins 440"],
+    "brand_name": "Coca-Cola India (Maaza)",
+    "product_name": "Maaza Mango Fruit Drink",
+    "category": "Beverage",
+    "physical_state": "liquid",
+    "net_volume": "150 ml",
+    "mrp": "Rs. 10",
+    "fssai_license": null,
+    "ingredients": ["Water", "Mango Pulp (18%)", "Sugar", "Acidity Regulator (INS 330)", "Antioxidant (INS 300)", "Stabilizer (INS 440)"],
+    "allergens": [],
+    "nutritional_info": {
+      "serving_size": "150 ml",
+      "energy_kcal_per_100g": 58.0,
+      "carbohydrates_g_per_100g": 14.5,
+      "total_sugar_g_per_100g": 14.0,
+      "added_sugar_g_per_100g": 12.0,
+      "total_fat_g_per_100g": 0.0,
+      "saturated_fat_g_per_100g": 0.0,
+      "sodium_mg_per_100g": 15.0
+    },
+    "consumption_advice": "Occasional drink only (max 150 ml): liquid added sugar (14 g/100 ml) spikes blood glucose rapidly.",
+    "qa_facts": {
+      "calories": "58 kcal per 100 ml (87 kcal per 150 ml pack), 14 g sugar per 100 ml.",
+      "diabetes": "High-GI liquid sugar (~14 g/100 ml); not recommended for diabetics."
+    }
   }
 ]

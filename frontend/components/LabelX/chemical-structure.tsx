@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 
 /**
  * 2D Chemical Structure Vector Depicter
@@ -182,7 +182,12 @@ const MOLECULAR_SVG_MODELS: Record<string, { viewBox: string; svgContent: React.
 };
 
 export function ChemicalStructure({ smiles, name, className = "", width = 120, height = 75 }: ChemicalStructureProps) {
+  const [pubchemFailed, setPubchemFailed] = useState(false);
   const cleanName = (name || "").toLowerCase().trim();
+  const lookupName = (name || "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\b(?:INS|E)\s*\d+[a-z]?\b/gi, "")
+    .trim();
   
   // 1. Direct match in curated models
   let modelKey = Object.keys(MOLECULAR_SVG_MODELS).find(k => cleanName.includes(k) || (smiles && smiles.toLowerCase().includes(k)));
@@ -198,12 +203,29 @@ export function ChemicalStructure({ smiles, name, className = "", width = 120, h
     );
   }
 
-  // 2. Generic Algorithmic Skeletal Generator for arbitrary SMILES or unknown compounds
-  // Creates an aesthetically accurate 2D skeletal representation
-  const seed = (smiles || name).split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const ringCount = (smiles?.match(/1|2|c/g)?.length || 0) > 2 ? 1 : 0;
-  const isAlcohol = smiles?.includes("O") || cleanName.includes("ol") || cleanName.includes("acid");
-  const isAmine = smiles?.includes("N") || cleanName.includes("amine");
+  // 2. Real PubChem 2D structure image when available
+  if (lookupName && !pubchemFailed) {
+    const pngUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(lookupName)}/PNG?image_size=240x150`;
+    return (
+      <div className={`relative flex items-center justify-center rounded-[6px] bg-white border border-line/60 p-1.5 ${className}`} style={{ minHeight: height }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={pngUrl}
+          alt={`2D structure of ${lookupName}`}
+          style={{ maxWidth: width, maxHeight: height }}
+          className="object-contain"
+          onError={() => setPubchemFailed(true)}
+        />
+      </div>
+    );
+  }
+
+  // 3. Seed-varied Algorithmic Skeletal Generator for mixtures/extracts
+  const seed = (smiles || name).split("").reduce((acc, char, i) => acc + char.charCodeAt(0) * (i + 1), 0);
+  const ringCount = (smiles?.match(/1|2|c/g)?.length || 0) > 2 || seed % 3 === 0 ? 1 : 0;
+  const isAlcohol = smiles?.includes("O") || cleanName.includes("ol") || cleanName.includes("acid") || seed % 2 === 0;
+  const isAmine = smiles?.includes("N") || cleanName.includes("amine") || seed % 5 === 0;
+  const yOffset = (seed % 7) - 3;
 
   return (
     <div className={`relative flex items-center justify-center rounded-[6px] bg-paper/80 border border-line/60 p-1.5 ${className}`}>
@@ -224,10 +246,10 @@ export function ChemicalStructure({ smiles, name, className = "", width = 120, h
           ) : (
             <>
               {/* Aliphatic Zig-Zag Chain */}
-              <line x1="20" y1="42" x2="38" y2="28" />
-              <line x1="38" y1="28" x2="56" y2="42" />
-              <line x1="56" y1="42" x2="74" y2="28" />
-              <line x1="74" y1="28" x2="92" y2="42" />
+              <line x1="20" y1={42 + yOffset} x2="38" y2={28 - yOffset} />
+              <line x1="38" y1={28 - yOffset} x2="56" y2={42 + yOffset} />
+              <line x1="56" y1={42 + yOffset} x2="74" y2={28 - yOffset} />
+              <line x1="74" y1={28 - yOffset} x2="92" y2={42 + yOffset} />
               {/* Double bond or functional branch */}
               <line x1="56" y1="42" x2="56" y2="58" stroke={isAlcohol ? "#dc2626" : "currentColor"} strokeWidth={isAlcohol ? 2.2 : 2} />
               {isAlcohol && <text x="56" y="66" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#dc2626" stroke="none">OH</text>}
