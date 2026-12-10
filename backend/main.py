@@ -719,7 +719,12 @@ async def extract_label(file: UploadFile = File(...)):
                 time.sleep(3)
             if not resp.ok:
                 raise HTTPException(status_code=502, detail=f"OCR service returned {resp.status_code}")
-            return resp.json()
+            ocr_payload = resp.json()
+            if isinstance(ocr_payload, dict) and isinstance(ocr_payload.get("data"), dict):
+                from src.services.ocr import _enrich_with_verified_profile
+                raw_ocr = ocr_payload["data"].get("raw_text", "")
+                ocr_payload["data"] = _enrich_with_verified_profile(ocr_payload["data"], raw_ocr)
+            return ocr_payload
         data = extract_structured_label_data(content)
         return {"ok": True, "data": data}
     except RefusalError as re:
