@@ -182,7 +182,8 @@ class IngredientTools:
         is_caution = "caution" in concerns
 
         # Adjustment 1: Allergen check (Immediate -100 or huge penalty)
-        if self.is_allergen_match(ingredient_name, user_allergies):
+        is_allergy_hit, _ = self.is_allergen_match(ingredient_name, user_allergies)
+        if is_allergy_hit:
             personalized_score -= 100
             adjustments.append("Allergen match: -100 points")
             reasoning_parts.append(f"ALLERGEN MATCH: {ingredient_name} matches your allergy list")

@@ -116,12 +116,18 @@ def evaluate_traffic_lights(nutritional_info: Optional[Dict[str, Any]] = None) -
     """
     info = nutritional_info or {}
 
-    sugar_val = info.get("sugars_100g") or info.get("sugar") or info.get("sugars")
-    salt_val = info.get("salt_100g") or info.get("salt")
-    sodium_val = info.get("sodium_100g") or info.get("sodium")
-    fat_val = info.get("fat_100g") or info.get("fat") or info.get("total_fat")
-    sat_fat_val = info.get("saturated-fat_100g") or info.get("saturated_fat")
-    cal_val = info.get("energy-kcal_100g") or info.get("calories") or info.get("energy")
+    def _first(keys):
+        for k in keys:
+            if k in info and info[k] is not None:
+                return info[k]
+        return None
+
+    sugar_val = _first(["sugars_100g", "sugar", "sugars", "sugar_g_per_100g", "sugar_g", "total_sugar_g_per_100g", "sugar_g_per_serving"])
+    salt_val = _first(["salt_100g", "salt"])
+    sodium_val = _first(["sodium_100g", "sodium", "sodium_mg_per_100g", "sodium_mg", "sodium_mg_per_serving"])
+    fat_val = _first(["fat_100g", "fat", "total_fat", "total_fat_g_per_100g", "total_fat_g", "total_fat_g_per_serving"])
+    sat_fat_val = _first(["saturated-fat_100g", "saturated_fat", "saturated_fat_g_per_100g", "saturated_fat_g"])
+    cal_val = _first(["energy-kcal_100g", "calories", "energy", "energy_kcal_per_100g", "energy_kcal", "energy_kcal_per_serving"])
 
     # If salt is missing but sodium is present: salt = sodium * 2.5 / 1000
     if salt_val is None and sodium_val is not None:

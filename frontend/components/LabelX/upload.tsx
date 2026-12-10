@@ -84,6 +84,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
   const [inspectedChemical, setInspectedChemical] = useState<string | null>(null);
   const [customAllergies, setCustomAllergies] = useState("");
   const [ocrRawText, setOcrRawText] = useState("");
+  const [ocrNutrition, setOcrNutrition] = useState<Record<string, any> | null>(null);
   const [busyAnalysis, setBusyAnalysis] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [structuredData, setStructuredData] = useState<any>(null);
@@ -305,9 +306,11 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         
         setExtractedText(extracted);
         setOcrRawText(data.data.raw_text || extracted);
+        const nut = data.data.nutritional_info || null;
+        setOcrNutrition(nut);
         
         // Immediately run analysis with fresh extracted data (no stale state race condition!)
-        handleAnalyze(extracted, data.data.ingredients);
+        handleAnalyze(extracted, data.data.ingredients, nut);
       } else {
         throw new Error("Invalid response format received from OCR service");
       }
@@ -347,7 +350,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
     }
   };
 
-  const handleAnalyze = async (textToAnalyze?: string, directIngredients?: string[]) => {
+  const handleAnalyze = async (textToAnalyze?: string, directIngredients?: string[], directNutrition?: Record<string, any> | null) => {
     const rawText = (typeof textToAnalyze === "string" ? textToAnalyze : extractedText) || "";
     if (!rawText.trim()) return;
     setBusyAnalysis(true);
@@ -378,6 +381,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         body: JSON.stringify({
           message: rawText,
           ingredients: directIngredients,
+          nutritional_info: directNutrition !== undefined ? directNutrition : ocrNutrition,
           adapter: "naive",
           skin_type: "normal",
           expertise_level: "beginner",
