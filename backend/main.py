@@ -995,6 +995,8 @@ class ProductQARequest(BaseModel):
     physical_state: Optional[str] = "solid"
     claims: Optional[List[Dict[str, str]]] = []
     user_conditions: Optional[List[str]] = []
+    raw_text: Optional[str] = ""
+    chat_history: Optional[List[Dict[str, str]]] = None
 
 @app.post("/recipes/suggest")
 async def suggest_diy_recipes_endpoint(category: str = "snack", product_name: Optional[str] = None):
@@ -1024,7 +1026,9 @@ async def product_qa_endpoint(payload: ProductQARequest):
             category=payload.category or "Packaged Food",
             physical_state=payload.physical_state or "solid",
             ingredients=payload.ingredients,
-            claims=payload.claims or []
+            claims=payload.claims or [],
+            raw_text=payload.raw_text or "",
+            chat_history=payload.chat_history,
         )
         return res
     except Exception as e:

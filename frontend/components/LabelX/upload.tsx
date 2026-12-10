@@ -30,6 +30,7 @@ import { InlineProductChat } from "./inline-product-chat";
 import { ChemicalInspectorModal } from "./chemical-inspector-modal";
 import { ComplianceRiskDashboard } from "./compliance-risk-dashboard";
 import { ProductComparePanel } from "./product-compare-panel";
+import { TestImagesSimilarityPanel } from "./test-images-similarity";
 
 const DIETARY_CONDITIONS_PRESETS = [
   { id: "Diabetic", label: "Diabetic & Glycemic Control", badge: "Glycemic", desc: "Flags hidden sugars, maltodextrin (GI 185), and liquid syrups" },
@@ -83,6 +84,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
   const [busyOcr, setBusyOcr] = useState(false);
   const [inspectedChemical, setInspectedChemical] = useState<string | null>(null);
   const [customAllergies, setCustomAllergies] = useState("");
+  const [ocrRawText, setOcrRawText] = useState("");
   const [busyAnalysis, setBusyAnalysis] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [structuredData, setStructuredData] = useState<any>(null);
@@ -301,6 +303,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         extracted += `Ingredients: ${data.data.ingredients.join(", ")}\n`;
         
         setExtractedText(extracted);
+        setOcrRawText(data.data.raw_text || extracted);
         
         // Immediately run analysis with fresh extracted data (no stale state race condition!)
         handleAnalyze(extracted, data.data.ingredients);
@@ -756,7 +759,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                   <DietLensVerdictCard
                     initialVerdict={structuredData.diet_lens_verdict}
                     ingredients={structuredData?.compliance?.label_data?.ingredients || []}
-                    rawText={extractedText}
+                    rawText={ocrRawText || extractedText}
                   />
                 </div>
               )}
@@ -1106,6 +1109,7 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                   ingredients={structuredData?.compliance?.label_data?.ingredients || []}
                   category={structuredData?.classification?.category || "Packaged Food"}
                   claims={structuredData?.marketing_claims || []}
+                  rawText={ocrRawText || extractedText}
                 />
               </div>
 
@@ -1278,6 +1282,15 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
           </ol>
         </section>
       </aside>
+
+      {/* Preloaded Test Images Gallery & Cross-Product Similarity Graph */}
+      <TestImagesSimilarityPanel
+        onSelectTestFile={(selectedFile) => {
+          setFile(selectedFile);
+          setPreview(URL.createObjectURL(selectedFile));
+          handleOcr(selectedFile);
+        }}
+      />
 
       {/* Live Mobile Camera Viewfinder Modal */}
       {cameraActive && (

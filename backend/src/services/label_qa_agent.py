@@ -40,10 +40,24 @@ class LabelQAAgent:
         physical_state: str,
         ingredients: List[str],
         allergen_report: Optional[Dict[str, Any]] = None,
+        raw_text: str = "",
     ) -> str:
         q = question.lower()
         ings_lower = [(i, i.lower()) for i in ingredients]
         label = product_name or "this scanned product"
+
+        # 0. Calories / Nutrition / Serving size questions (from raw_text)
+        if any(k in q for k in ["calor", "kcal", "energy", "protein", "carb", "fat", "sodium", "serving", "nutrition", "nutrients"]):
+            if raw_text and raw_text.strip():
+                import re
+                lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
+                nut_lines = [
+                    ln for ln in lines
+                    if any(w in ln.lower() for w in ["energy", "kcal", "calor", "protein", "carb", "sugar", "fat", "sodium", "serving", "mg", "g", "magnesium", "zinc", "vitamin"])
+                ]
+                if nut_lines:
+                    return f"From the scanned label of {label}:\n" + "\n".join(f"- {ln}" for ln in nut_lines[:10])
+            return f"The scanned text for {label} did not include readable nutrition numbers for that query. Try re-scanning the nutrition table with Fast Mode OFF."
 
         # 1. Check if user asked about a specific ingredient in the list
         matched_ings = [orig for orig, low in ings_lower if len(low) > 3 and (low in q or any(w in low for w in q.split() if len(w) > 4))]
@@ -143,12 +157,15 @@ class LabelQAAgent:
         allergen_report: Optional[Dict[str, Any]] = None,
         adulteration_alerts: Optional[List[Dict[str, Any]]] = None,
         chat_history: Optional[List[Dict[str, str]]] = None,
+        raw_text: str = "",
     ) -> Dict[str, Any]:
         context_lines = [
             f"PRODUCT NAME: {product_name or 'Scanned Product'}",
             f"CATEGORY: {category} (Physical Matrix: {physical_state.upper()})",
             f"VERIFIED INGREDIENTS ({len(ingredients)} items): {', '.join(ingredients)}",
         ]
+        if raw_text and raw_text.strip():
+            context_lines.append(f"FULL SCANNED LABEL TEXT (includes nutrition/calories/serving info):\n{raw_text.strip()[:2500]}")
         if claims:
             context_lines.append("MARKETING CLAIMS:")
             for c in claims:
@@ -156,6 +173,10 @@ class LabelQAAgent:
                     context_lines.append(f"- Claim: '{c.get('claim')}' -> Verdict: {c.get('verdict')}")
         if allergen_report and allergen_report.get("allergens_found"):
             context_lines.append(f"FLAGGED ALLERGENS: {', '.join(allergen_report.get('allergens_found'))}")
+        if chat_history:
+            recent = "\n".join([f"{m.get('role', 'user').upper()}: {m.get('content', '')}" for m in chat_history[-6:]])
+            if recent.strip():
+                context_lines.append(f"RECENT CONVERSATION:\n{recent}")
 
         prompt = (
             "You are LabelX Consumer Product Safety Assistant.\n"
@@ -173,6 +194,7 @@ class LabelQAAgent:
                 physical_state=physical_state,
                 ingredients=ingredients,
                 allergen_report=allergen_report,
+                raw_text=raw_text,
             )
 
         return {

@@ -10,8 +10,12 @@ export async function POST(req: NextRequest) {
     
     const backendRes = await fetch(`${backendUrl}/batch-analyze`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Connection": "close",
+      },
       body: JSON.stringify(body),
+      cache: "no-store",
     });
 
     if (!backendRes.ok) {
@@ -24,9 +28,12 @@ export async function POST(req: NextRequest) {
 
     const data = await backendRes.json();
     return NextResponse.json(data);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Batch analysis failed";
+  } catch (err: any) {
+    let message = err instanceof Error ? err.message : "Batch analysis failed";
+    if (message.includes("fetch failed") || err?.cause?.code === "ECONNREFUSED") {
+      message = "Backend server is not running on http://127.0.0.1:8000. Please start uvicorn in your backend terminal.";
+    }
     console.error("Batch Proxy Error:", message);
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: message }, { status: 503 });
   }
 }

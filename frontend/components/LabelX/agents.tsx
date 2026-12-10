@@ -173,18 +173,51 @@ export function AgentsPage({ onEnter }: { onEnter: (v: View) => void }) {
   const [summoning, setSummoning] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [ping, setPing] = useState(false);
+  const [lastLatencyMs, setLastLatencyMs] = useState<number | null>(null);
 
   const summon = async () => {
     if (summoning) return;
     setSummoning(true);
-    setSaid("initializing vision model…");
+    setSaid("connecting to LabelX backend (/api/batch) & running rules engine…");
+    const t0 = performance.now();
     try {
-      await new Promise(r => setTimeout(r, 1500));
-      setSaid(`extracting compounds — found 24 ingredients`);
+      const sampleIngredients = [
+        "Water",
+        "Sugar",
+        "Refined Palm Oil",
+        "Maltodextrin",
+        "Sodium Benzoate (E211)",
+        "Citric Acid",
+      ];
+      const res = await fetch("/api/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([
+          {
+            message: "Live Pipeline Test Formulation",
+            ingredients: sampleIngredients,
+            skin_type: "normal",
+            expertise_level: "beginner",
+          },
+        ]),
+      });
+      const raw = await res.text();
+      const data = JSON.parse(raw);
+      const item = data?.batch_results?.[0];
+      if (!res.ok || !item) {
+        throw new Error(data?.error || "Backend returned empty response");
+      }
+      const ms = Math.round(performance.now() - t0);
+      setLastLatencyMs(ms);
+      const score = item.safety_score ?? 50;
+      const compliant = item.rules_report?.is_compliant ? "COMPLIANT" : "FLAGGED";
+      setSaid(
+        `live backend verified (${ms}ms) — audited ${item.ingredients?.length || 6} compounds · score ${score}% (${compliant})`
+      );
       setPing(true);
       setTimeout(() => setPing(false), 950);
-    } catch {
-      setSaid("the extraction failed — try again.");
+    } catch (err: any) {
+      setSaid(`backend unreachable (${err?.message || "start uvicorn on :8000"}) — open scanner to test locally.`);
     } finally {
       setSummoning(false);
     }
@@ -239,11 +272,25 @@ export function AgentsPage({ onEnter }: { onEnter: (v: View) => void }) {
 
       <Reveal>
         <section aria-label="what they can do" className="border-t border-line py-16">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-[clamp(24px,3vw,34px)] font-semibold tracking-[-0.025em] text-ink">
               The dual pipeline.
             </h2>
-            <span className="text-[12.5px] text-inksoft">OCR and database queries · ~300ms total</span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[12px] text-inksoft">
+                {lastLatencyMs !== null
+                  ? `Live run · ${lastLatencyMs}ms total`
+                  : "Offline RapidOCR + Rules Engine"}
+              </span>
+              <button
+                type="button"
+                onClick={summon}
+                disabled={summoning}
+                className="rounded-[4px] border border-line-strong bg-paper2 px-3 py-1.5 font-mono text-[11px] font-semibold text-ink hover:bg-ink hover:text-paper transition-colors disabled:opacity-50"
+              >
+                {summoning ? "Running…" : "Run Dual Pipeline →"}
+              </button>
+            </div>
           </div>
 
           <div className="relative mt-8 rounded-[4px] border border-line bg-card transition-colors duration-150 hover:border-line-strong">
@@ -286,7 +333,10 @@ export function AgentsPage({ onEnter }: { onEnter: (v: View) => void }) {
                   />
                 </svg>
                 <span className="absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-card font-mono text-[9px] uppercase tracking-[0.08em] text-inksoft">
-                  bus
+                  {summoning ? "sync" : "bus"}
+                  {(summoning || ping) && (
+                    <span className="wire-packet absolute inset-0 rounded-full border-2 border-ink" />
+                  )}
                 </span>
               </div>
               <div aria-hidden className="relative h-12 md:hidden">
@@ -304,7 +354,10 @@ export function AgentsPage({ onEnter }: { onEnter: (v: View) => void }) {
                   />
                 </svg>
                 <span className="absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-card font-mono text-[9px] uppercase tracking-[0.08em] text-inksoft">
-                  bus
+                  {summoning ? "sync" : "bus"}
+                  {(summoning || ping) && (
+                    <span className="wire-packet absolute inset-0 rounded-full border-2 border-ink" />
+                  )}
                 </span>
               </div>
 

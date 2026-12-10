@@ -13,13 +13,15 @@ interface InlineProductChatProps {
   ingredients: string[];
   category?: string;
   claims?: any[];
+  rawText?: string;
 }
 
 export function InlineProductChat({
   productName = "Scanned Product",
   ingredients = [],
   category = "Packaged Food",
-  claims = []
+  claims = [],
+  rawText = ""
 }: InlineProductChatProps) {
   const isRawFilename =
     !productName ||
@@ -69,7 +71,9 @@ export function InlineProductChat({
           product_name: productName,
           ingredients,
           category,
-          claims
+          claims,
+          raw_text: rawText,
+          chat_history: newMessages.slice(-6)
         })
       });
 
