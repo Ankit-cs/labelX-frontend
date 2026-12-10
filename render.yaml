@@ -23,7 +23,7 @@ services:
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: CORS_ORIGINS
-        value: "*"
+        value: https://labelxv2.vercel.app,http://localhost:3000
       - key: DATABASE_URL
         value: sqlite:///./local_records.db
       - key: OCR_SERVICE_URL
