@@ -712,7 +712,7 @@ async def extract_label(file: UploadFile = File(...)):
                 resp = _req.post(
                     f"{ocr_service_url}/extract-label",
                     files={"file": (file.filename or "label.jpg", content, file.content_type or "image/jpeg")},
-                    timeout=60,
+                    timeout=120,
                 )
                 if resp.status_code not in (502, 503, 504):
                     break

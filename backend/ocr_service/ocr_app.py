@@ -21,8 +21,16 @@ def _get_ocr():
     global _ocr_engine
     if _ocr_engine is None:
         from rapidocr_onnxruntime import RapidOCR
-        _ocr_engine = RapidOCR()
+        _ocr_engine = RapidOCR(use_cls=False)
     return _ocr_engine
+
+
+@app.on_event("startup")
+def preload_ocr():
+    try:
+        _get_ocr()
+    except Exception as e:
+        print(f"OCR preload notice: {e}")
 
 
 def _preprocess(image_bytes: bytes) -> Image.Image:
@@ -33,7 +41,7 @@ def _preprocess(image_bytes: bytes) -> Image.Image:
         pass
     if image.mode in ("RGBA", "LA", "P"):
         image = image.convert("RGB")
-    max_dim = 1024
+    max_dim = 800
     if max(image.size) > max_dim:
         image.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
     image = ImageEnhance.Contrast(image).enhance(1.25)
