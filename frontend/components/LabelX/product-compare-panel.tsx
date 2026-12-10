@@ -43,7 +43,9 @@ export function ProductComparePanel({
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch("/api/ocr", { method: "POST", body: fd });
+      const directBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const ocrUrl = directBackend ? `${directBackend.replace(/\/$/, "")}/extract-label` : "/api/ocr";
+      const res = await fetch(ocrUrl, { method: "POST", body: fd });
       const raw = await res.text();
       const data = JSON.parse(raw);
       if (!res.ok || !data.ok) {
@@ -71,7 +73,9 @@ export function ProductComparePanel({
     setComparing(true);
     setError(null);
     try {
-      const res = await fetch("/api/batch", {
+      const directBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const batchUrl = directBackend ? `${directBackend.replace(/\/$/, "")}/batch-analyze` : "/api/batch";
+      const res = await fetch(batchUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify([

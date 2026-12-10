@@ -272,8 +272,10 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
       const formData = new FormData();
       formData.append("file", processedFile);
 
-      // Call the Next.js server proxy for robust mobile & desktop support
-      const res = await fetch("/api/ocr", {
+      // Call backend directly when NEXT_PUBLIC_BACKEND_URL is set to avoid Vercel 10s serverless timeout
+      const directBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const ocrUrl = directBackend ? `${directBackend.replace(/\/$/, "")}/extract-label` : "/api/ocr";
+      const res = await fetch(ocrUrl, {
         method: "POST",
         body: formData,
       });

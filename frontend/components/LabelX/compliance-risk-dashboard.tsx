@@ -76,7 +76,9 @@ export function ComplianceRiskDashboard({ structuredData, extractedText, onInspe
         };
       });
 
-      const res = await fetch("/api/batch", {
+      const directBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const batchUrl = directBackend ? `${directBackend.replace(/\/$/, "")}/batch-analyze` : "/api/batch";
+      const res = await fetch(batchUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
