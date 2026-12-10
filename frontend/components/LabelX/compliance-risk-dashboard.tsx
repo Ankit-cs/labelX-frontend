@@ -173,6 +173,37 @@ export function ComplianceRiskDashboard({ structuredData, extractedText, onInspe
           </div>
         </div>
 
+        {/* Recommended Consumption & Serving Advice */}
+        <div
+          className={`mt-3 rounded-[6px] border p-3.5 ${
+            riskScore >= 40 || avoidCount > 0
+              ? "border-red-500/30 bg-red-500/10"
+              : riskScore >= 15 || cautionCount > 0
+              ? "border-amber-500/30 bg-amber-500/10"
+              : "border-emerald-500/30 bg-emerald-500/10"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-ink">
+              Recommended Consumption &amp; Frequency Advice
+            </span>
+            <span className="rounded-[4px] border border-line bg-paper px-2 py-0.5 font-mono text-[10px] font-bold text-ink">
+              {riskScore >= 40 || avoidCount > 0
+                ? "MAX 1x / WEEK (OR AVOID)"
+                : riskScore >= 15 || cautionCount > 0
+                ? "2–3x / WEEK (MODERATION)"
+                : "SAFE FOR DAILY USE (1–2 SERVINGS/DAY)"}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-inksoft">
+            {riskScore >= 40 || avoidCount > 0
+              ? `Caution: ${avoidCount} high-risk or restricted ingredient(s) detected. Avoid daily consumption, especially for children or sensitive groups—consider switching to a cleaner alternative below.`
+              : riskScore >= 15 || cautionCount > 0
+              ? `Moderate profile: Stick to 1 standard serving up to 2–3 times per week. Keep daily added sugar under 25g and sodium under 2,000mg (WHO guidelines).`
+              : `Clean formulation: Suitable for regular daily consumption within the recommended label serving size.`}
+          </p>
+        </div>
+
         {/* Visual Distribution & Regulatory Watchlist */}
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <div className="rounded-[6px] border border-line bg-paper2/50 p-3.5">
