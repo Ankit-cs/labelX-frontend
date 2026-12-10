@@ -881,11 +881,11 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                   </h4>
                   <div className="flex flex-col gap-2">
                     {structuredData.flagged_ingredients.map((ing: any, idx: number) => (
-                      <div key={idx} className="bg-white p-3 rounded-[6px] border border-red-100 shadow-sm flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center justify-between">
+                      <div key={idx} className="bg-card p-3 rounded-[6px] border border-red-500/30 shadow-sm flex flex-col sm:flex-row gap-2 sm:gap-4 sm:items-center justify-between">
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-[13px] font-bold text-ink">{ing.name}</span>
-                            <span className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold ${ing.recommendation === 'AVOID' ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'}`}>{ing.recommendation}</span>
+                            <span className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold ${ing.recommendation === 'AVOID' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}`}>{ing.recommendation}</span>
                           </div>
                           <p className="text-[12px] text-inksoft mt-1">{ing.reasoning}</p>
                         </div>

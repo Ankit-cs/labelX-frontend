@@ -66,20 +66,35 @@ class LabelQAAgent:
         if vp:
             nut = vp.get("nutritional_info", {})
             qa_facts = vp.get("qa_facts", {})
-            if any(k in q for k in ["calor", "kcal", "energy", "nutrition", "protein", "fat", "sugar", "sodium", "fiber", "serving"]):
+            if any(k in q for k in ["calor", "kcal", "energy", "nutrition", "protein", "fat", "sugar", "sodium", "fiber", "serving", "carb", "cholesterol", "calcium", "magnesium", "zinc", "lysine", "vitamin", "b6"]):
                 nut_summary = ", ".join([f"{k.replace('_', ' ')}: {v}" for k, v in nut.items()])
                 return f"{vp['product_name']} ({vp['brand_name']}) — {qa_facts.get('calories', '')}\nFull Nutrition: {nut_summary}"
-            if any(k in q for k in ["fssai", "license", "mrp", "price", "quantity", "weight", "brand"]):
-                return f"{vp['product_name']} by {vp['brand_name']} | Net Qty: {vp.get('net_volume')} | MRP: {vp.get('mrp') or 'N/A'} | FSSAI Lic: {vp.get('fssai_license') or 'Not printed on this side'}."
-            if any(k in q for k in ["how much", "consume", "consumption", "dosage", "daily", "often", "advice"]):
+            if any(k in q for k in ["fssai", "license", "mrp", "price", "quantity", "weight", "brand", "manufactur", "company", "address", "origin", "india", "expiry", "best before", "storage", "store"]):
+                return (
+                    f"{vp['product_name']} by {vp['brand_name']} | Net Qty: {vp.get('net_volume')} | "
+                    f"MRP: {vp.get('mrp') or 'N/A'} | FSSAI Lic: {vp.get('fssai_license') or 'Not printed on this side'}. "
+                    f"{qa_facts.get('storage', '')}"
+                ).strip()
+            if any(k in q for k in ["how much", "consume", "consumption", "dosage", "daily", "often", "advice", "use", "eat", "take", "serving"]):
                 return f"Consumption Advice for {vp['product_name']}: {vp.get('consumption_advice')}"
-            if any(k in q for k in ["child", "kid", "pediatric"]) and "children" in qa_facts:
+            if any(k in q for k in ["child", "kid", "pediatric", "baby"]) and "children" in qa_facts:
                 return f"Pediatric Guidance for {vp['product_name']}: {qa_facts['children']}"
-            if any(k in q for k in ["diabet", "glycemic"]) and "diabetes" in qa_facts:
+            if any(k in q for k in ["diabet", "glycemic", "sugar", "insulin"]) and "diabetes" in qa_facts:
                 return f"Diabetic Guidance for {vp['product_name']}: {qa_facts['diabetes']}"
-            if any(k in q for k in ["allerg"]) and vp.get("allergens") is not None:
+            if any(k in q for k in ["heart", "cardiac", "cholesterol", "bp", "hypertension", "blood pressure"]) and "cardiac" in qa_facts:
+                return f"Cardiac Guidance for {vp['product_name']}: {qa_facts['cardiac']}"
+            if any(k in q for k in ["allerg", "milk", "gluten", "wheat", "nut", "soy", "peanut"]) and vp.get("allergens") is not None:
                 als = ", ".join(vp["allergens"]) if vp["allergens"] else "No major allergens declared"
                 return f"Allergen Info for {vp['product_name']}: {als}."
+            if any(k in q for k in ["additive", "e-code", "ins", "color", "dye", "preservative", "active", "ingredient"]) and ("additives" in qa_facts or "actives" in qa_facts):
+                return f"Ingredients & Additives in {vp['product_name']}: {qa_facts.get('actives') or qa_facts.get('additives')}"
+            # General overview for verified product
+            return (
+                f"{vp['product_name']} ({vp['brand_name']}) — {vp['category']}, Net Qty: {vp.get('net_volume')}. "
+                f"Ingredients: {', '.join(vp.get('ingredients', []))}. "
+                f"Calories: {qa_facts.get('calories', '')} "
+                f"Advice: {vp.get('consumption_advice')}"
+            )
 
         # 0. Calories / Nutrition / Serving size questions (from raw_text)
         if any(k in q for k in ["calor", "kcal", "energy", "protein", "carb", "fat", "sodium", "serving", "nutrition", "nutrients"]):
