@@ -33,11 +33,8 @@ def _preprocess(image_bytes: bytes) -> Image.Image:
         pass
     if image.mode in ("RGBA", "LA", "P"):
         image = image.convert("RGB")
-    max_dim = 2048
-    if max(image.size) < 1500:
-        scale = min(2.0, max_dim / max(image.size))
-        image = image.resize((int(image.width * scale), int(image.height * scale)), Image.Resampling.LANCZOS)
-    elif max(image.size) > max_dim:
+    max_dim = 1024
+    if max(image.size) > max_dim:
         image.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
     image = ImageEnhance.Contrast(image).enhance(1.25)
     image = image.filter(ImageFilter.UnsharpMask(radius=1.5, percent=130, threshold=3))

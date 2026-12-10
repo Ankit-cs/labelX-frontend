@@ -707,13 +707,18 @@ async def extract_label(file: UploadFile = File(...)):
         ocr_service_url = (os.getenv("OCR_SERVICE_URL") or "").strip().rstrip("/")
         if ocr_service_url:
             import requests as _req
-            resp = _req.post(
-                f"{ocr_service_url}/extract-label",
-                files={"file": (file.filename or "label.jpg", content, file.content_type or "image/jpeg")},
-                timeout=45,
-            )
+            resp = None
+            for _attempt in range(2):
+                resp = _req.post(
+                    f"{ocr_service_url}/extract-label",
+                    files={"file": (file.filename or "label.jpg", content, file.content_type or "image/jpeg")},
+                    timeout=60,
+                )
+                if resp.status_code not in (502, 503, 504):
+                    break
+                time.sleep(3)
             if not resp.ok:
-                raise HTTPException(status_code=resp.status_code, detail=resp.text)
+                raise HTTPException(status_code=502, detail=f"OCR service returned {resp.status_code}")
             return resp.json()
         data = extract_structured_label_data(content)
         return {"ok": True, "data": data}
