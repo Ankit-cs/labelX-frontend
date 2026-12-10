@@ -700,10 +700,21 @@ async def export_report(session_id: str, format: str = "csv", db: Session = Depe
 
 @app.post("/extract-label")
 async def extract_label(file: UploadFile = File(...)):
-    """Extract structured data from a product label image using Gemini Vision with Tier 1 cache and Ladder of Refusals."""
+    """Extract structured data from a product label image (local RapidOCR or remote OCR_SERVICE_URL)."""
     try:
         content = await file.read()
         validate_image_bytes(content)
+        ocr_service_url = (os.getenv("OCR_SERVICE_URL") or "").strip().rstrip("/")
+        if ocr_service_url:
+            import requests as _req
+            resp = _req.post(
+                f"{ocr_service_url}/extract-label",
+                files={"file": (file.filename or "label.jpg", content, file.content_type or "image/jpeg")},
+                timeout=45,
+            )
+            if not resp.ok:
+                raise HTTPException(status_code=resp.status_code, detail=resp.text)
+            return resp.json()
         data = extract_structured_label_data(content)
         return {"ok": True, "data": data}
     except RefusalError as re:

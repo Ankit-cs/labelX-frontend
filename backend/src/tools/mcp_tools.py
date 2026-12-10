@@ -12,14 +12,23 @@ import pandas as pd
 from rapidfuzz import process, fuzz
 from tavily import TavilyClient
 
+HuggingFaceEmbeddings = None
+FAISS = None
 try:
     from langchain_huggingface import HuggingFaceEmbeddings
 except ImportError:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        from langchain_community.embeddings import HuggingFaceEmbeddings
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from langchain_community.embeddings import HuggingFaceEmbeddings
+    except Exception:
+        HuggingFaceEmbeddings = None
 
-from langchain_community.vectorstores import FAISS
+try:
+    from langchain_community.vectorstores import FAISS
+except Exception:
+    FAISS = None
+
 from src.tools.bm25_retriever import HybridIngredientRetriever
 class IngredientTools:
     """
@@ -28,15 +37,17 @@ class IngredientTools:
     """
 
     def __init__(self):
-        """Initialize tools with FAISS, embedding model, and Tavily"""
+        """Initialize tools with optional FAISS, RapidFuzz, and Tavily"""
         self.index_path = os.getenv("FAISS_INDEX_PATH", "./data/faiss_index")
-        self.embedding_model = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-        
-        if os.path.exists(self.index_path):
-            self.vectorstore = FAISS.load_local(self.index_path, self.embedding_model, allow_dangerous_deserialization=True)
-        else:
-            self.vectorstore = None
-            print(f"Warning: FAISS index not found at {self.index_path}")
+        self.embedding_model = None
+        self.vectorstore = None
+
+        if os.path.exists(self.index_path) and HuggingFaceEmbeddings and FAISS:
+            try:
+                self.embedding_model = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+                self.vectorstore = FAISS.load_local(self.index_path, self.embedding_model, allow_dangerous_deserialization=True)
+            except Exception as e:
+                print(f"Notice: FAISS/Embeddings skipped ({e}); using RapidFuzz + Hazard Dataset.")
 
         # Initialize Tavily for web search fallback
         tavily_key = (os.getenv("TAVILY_API_KEY") or "").strip()

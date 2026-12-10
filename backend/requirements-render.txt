@@ -1,0 +1,34 @@
+# Core
+python-dotenv
+requests
+beautifulsoup4
+lxml
+
+# Data processing
+pandas
+numpy
+
+# LangChain / LangGraph / Gemini
+langchain
+langgraph
+langchain-google-genai
+langchain-community
+google-genai
+
+# Web Search Fallback
+tavily-python
+
+# API Server
+fastapi
+uvicorn
+pydantic
+python-multipart
+
+# Image validation
+Pillow
+
+# Utilities & Database
+rapidfuzz
+tqdm
+tenacity
+SQLAlchemy
