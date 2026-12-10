@@ -237,8 +237,8 @@ class LabelQAAgent:
             f"USER QUESTION: {question}\n"
         )
 
-        answer_text = self._call_gemini_qa(prompt)
-        if not answer_text:
+        # Use verified_products.json directly first if matched (works 100% offline with zero API key!)
+        if vp:
             answer_text = self._deterministic_qa(
                 question=question,
                 product_name=product_name,
@@ -248,6 +248,18 @@ class LabelQAAgent:
                 allergen_report=allergen_report,
                 raw_text=raw_text,
             )
+        else:
+            answer_text = self._call_gemini_qa(prompt)
+            if not answer_text:
+                answer_text = self._deterministic_qa(
+                    question=question,
+                    product_name=product_name,
+                    category=category,
+                    physical_state=physical_state,
+                    ingredients=ingredients,
+                    allergen_report=allergen_report,
+                    raw_text=raw_text,
+                )
 
         return {
             "question": question,

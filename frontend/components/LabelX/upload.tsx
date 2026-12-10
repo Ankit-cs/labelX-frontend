@@ -760,6 +760,35 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                 </div>
               )}
 
+              {/* MOST RELEVANT FIRST: Compliance & Risk Dashboard + Consumption Advice + 3D Chemical Visualizer */}
+              <ComplianceRiskDashboard
+                structuredData={structuredData}
+                extractedText={extractedText}
+                onInspectChemical={(name) => setInspectedChemical(name)}
+              />
+
+              {/* In-Line Product Safety Q&A Chatbot */}
+              <div className="mt-5">
+                <InlineProductChat
+                  productName={file?.name?.replace(/\.[^/.]+$/, "") || structuredData?.ethics?.brand || "Scanned Formulation"}
+                  ingredients={structuredData?.compliance?.label_data?.ingredients || []}
+                  category={structuredData?.classification?.category || "Packaged Food"}
+                  claims={structuredData?.marketing_claims || []}
+                  rawText={ocrRawText || extractedText}
+                />
+              </div>
+
+              {/* Side-by-Side Product Comparison Window */}
+              <ProductComparePanel
+                currentProductName={file?.name?.replace(/\.[^/.]+$/, "") || structuredData?.ethics?.brand || "Product A (Current Scan)"}
+                currentIngredientsText={extractedText}
+              />
+
+              <ChemicalInspectorModal
+                chemicalName={inspectedChemical}
+                onClose={() => setInspectedChemical(null)}
+              />
+
               {/* Diet-Lens Stanford Deterministic Verdict Gatekeeper */}
               {structuredData?.diet_lens_verdict && (
                 <div className="mt-5">
@@ -1108,35 +1137,6 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
                   additivesCount={structuredData?.compliance?.label_data?.additives?.length || 0}
                 />
               </div>
-
-              {/* In-Line Product Safety Q&A Chatbot (IngreScan AI architecture) */}
-              <div className="mt-5">
-                <InlineProductChat
-                  productName={file?.name?.replace(/\.[^/.]+$/, "") || structuredData?.ethics?.brand || "Scanned Formulation"}
-                  ingredients={structuredData?.compliance?.label_data?.ingredients || []}
-                  category={structuredData?.classification?.category || "Packaged Food"}
-                  claims={structuredData?.marketing_claims || []}
-                  rawText={ocrRawText || extractedText}
-                />
-              </div>
-
-              <ChemicalInspectorModal
-                chemicalName={inspectedChemical}
-                onClose={() => setInspectedChemical(null)}
-              />
-
-              {/* Executive Compliance & Risk Dashboard + Enterprise Batch Intelligence (Auto-opens with real scan data) */}
-              <ComplianceRiskDashboard
-                structuredData={structuredData}
-                extractedText={extractedText}
-                onInspectChemical={(name) => setInspectedChemical(name)}
-              />
-
-              {/* Side-by-Side Product Comparison Window */}
-              <ProductComparePanel
-                currentProductName={file?.name?.replace(/\.[^/.]+$/, "") || structuredData?.ethics?.brand || "Product A (Current Scan)"}
-                currentIngredientsText={extractedText}
-              />
 
               <div className="mt-5 rounded-[6px] bg-paper2/50 p-5 text-[14px] leading-relaxed text-ink shadow-sm ring-1 ring-line">
                 <div dangerouslySetInnerHTML={{ __html: result.replace(/\n/g, '<br/>') }} />
