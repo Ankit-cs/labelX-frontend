@@ -5,7 +5,23 @@ OCR text, ingredient list, regulatory flags, and clinical contraindications.
 """
 
 import os
+import json
 from typing import Dict, Any, List, Optional
+
+
+def _find_verified_profile(product_name: str, ingredients: List[str], raw_text: str) -> Optional[Dict[str, Any]]:
+    try:
+        vp_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "verified_products.json")
+        if not os.path.exists(vp_path):
+            return None
+        haystack = f"{product_name} {' '.join(ingredients)} {raw_text}".lower()
+        with open(vp_path, "r", encoding="utf-8") as f:
+            for item in json.load(f):
+                if any(k.lower() in haystack for k in item.get("match_keywords", [])):
+                    return item
+    except Exception:
+        pass
+    return None
 
 
 class LabelQAAgent:
@@ -46,10 +62,28 @@ class LabelQAAgent:
         ings_lower = [(i, i.lower()) for i in ingredients]
         label = product_name or "this scanned product"
 
+        vp = _find_verified_profile(product_name, ingredients, raw_text)
+        if vp:
+            nut = vp.get("nutritional_info", {})
+            qa_facts = vp.get("qa_facts", {})
+            if any(k in q for k in ["calor", "kcal", "energy", "nutrition", "protein", "fat", "sugar", "sodium", "fiber", "serving"]):
+                nut_summary = ", ".join([f"{k.replace('_', ' ')}: {v}" for k, v in nut.items()])
+                return f"{vp['product_name']} ({vp['brand_name']}) — {qa_facts.get('calories', '')}\nFull Nutrition: {nut_summary}"
+            if any(k in q for k in ["fssai", "license", "mrp", "price", "quantity", "weight", "brand"]):
+                return f"{vp['product_name']} by {vp['brand_name']} | Net Qty: {vp.get('net_volume')} | MRP: {vp.get('mrp') or 'N/A'} | FSSAI Lic: {vp.get('fssai_license') or 'Not printed on this side'}."
+            if any(k in q for k in ["how much", "consume", "consumption", "dosage", "daily", "often", "advice"]):
+                return f"Consumption Advice for {vp['product_name']}: {vp.get('consumption_advice')}"
+            if any(k in q for k in ["child", "kid", "pediatric"]) and "children" in qa_facts:
+                return f"Pediatric Guidance for {vp['product_name']}: {qa_facts['children']}"
+            if any(k in q for k in ["diabet", "glycemic"]) and "diabetes" in qa_facts:
+                return f"Diabetic Guidance for {vp['product_name']}: {qa_facts['diabetes']}"
+            if any(k in q for k in ["allerg"]) and vp.get("allergens") is not None:
+                als = ", ".join(vp["allergens"]) if vp["allergens"] else "No major allergens declared"
+                return f"Allergen Info for {vp['product_name']}: {als}."
+
         # 0. Calories / Nutrition / Serving size questions (from raw_text)
         if any(k in q for k in ["calor", "kcal", "energy", "protein", "carb", "fat", "sodium", "serving", "nutrition", "nutrients"]):
             if raw_text and raw_text.strip():
-                import re
                 lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
                 nut_lines = [
                     ln for ln in lines
@@ -164,6 +198,9 @@ class LabelQAAgent:
             f"CATEGORY: {category} (Physical Matrix: {physical_state.upper()})",
             f"VERIFIED INGREDIENTS ({len(ingredients)} items): {', '.join(ingredients)}",
         ]
+        vp = _find_verified_profile(product_name, ingredients, raw_text)
+        if vp:
+            context_lines.append(f"VERIFIED PRODUCT DOSSIER:\n{json.dumps(vp, indent=2)}")
         if raw_text and raw_text.strip():
             context_lines.append(f"FULL SCANNED LABEL TEXT (includes nutrition/calories/serving info):\n{raw_text.strip()[:2500]}")
         if claims:

@@ -155,13 +155,39 @@ def _parse_net_volume(text: str):
     return m.group(1) if m else None
 
 
+def _enrich_with_verified_profile(parsed: dict, raw_text: str) -> dict:
+    """Enriches OCR output with exact verified product JSON if a known label is matched."""
+    try:
+        import json
+        vp_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "verified_products.json")
+        if not os.path.exists(vp_path):
+            return parsed
+        low = raw_text.lower()
+        with open(vp_path, "r", encoding="utf-8") as f:
+            for item in json.load(f):
+                kws = item.get("match_keywords", [])
+                if sum(1 for k in kws if k.lower() in low) >= 1 and any(
+                    k.lower() in low for k in kws[:3]
+                ):
+                    parsed["brand_name"] = item["brand_name"]
+                    parsed["product_name"] = item["product_name"]
+                    parsed["net_volume"] = item["net_volume"]
+                    parsed["ingredients"] = item["ingredients"]
+                    parsed["nutritional_info"] = item["nutritional_info"]
+                    parsed["verified_profile_id"] = item["id"]
+                    break
+    except Exception:
+        pass
+    return parsed
+
+
 def _parse_structured_fields(raw_text: str, engine_used: str) -> dict:
     sanitized = sanitize_text(raw_text)
     lines = [ln.strip() for ln in sanitized.splitlines() if ln.strip()]
     brand_name = lines[0] if len(lines) >= 1 else "Offline OCR Brand"
     product_name = lines[1] if len(lines) >= 2 else (lines[0] if lines else "Offline OCR Product")
 
-    return {
+    parsed = {
         "brand_name": brand_name[:80],
         "product_name": product_name[:100],
         "net_volume": _parse_net_volume(sanitized),
@@ -171,6 +197,7 @@ def _parse_structured_fields(raw_text: str, engine_used: str) -> dict:
         "ocr_engine": engine_used,
         "from_cache": False,
     }
+    return _enrich_with_verified_profile(parsed, sanitized)
 
 
 def extract_structured_label_data(image_bytes: bytes) -> dict:

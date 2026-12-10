@@ -1,0 +1,164 @@
+[
+  {
+    "id": "farmse-chia-seeds",
+    "barcode": "8906056240563",
+    "match_keywords": ["8906056240563", "farmse", "flavia foods", "chia seeds", "12225032000292"],
+    "brand_name": "Farmse (Flavia Foods Pvt. Ltd.)",
+    "product_name": "Premium Quality Chia Seeds",
+    "category": "Seeds & Whole Foods",
+    "physical_state": "solid",
+    "net_volume": "100 g",
+    "mrp": "Rs. 80",
+    "fssai_license": "12225032000292",
+    "ingredients": ["100% Natural Chia Seeds"],
+    "allergens": [],
+    "nutritional_info": {
+      "serving_size": "10 g (10 Servings per pack)",
+      "energy_kcal_per_100g": 486,
+      "energy_kcal_per_serving": 48.6,
+      "protein_g_per_100g": 17,
+      "carbohydrates_g_per_100g": 41,
+      "dietary_fiber_g_per_100g": 34,
+      "sugar_g_per_100g": 0,
+      "added_sugar_g_per_100g": 0,
+      "total_fat_g_per_100g": 31,
+      "saturated_fat_g_per_100g": 3,
+      "trans_fat_g_per_100g": 0,
+      "sodium_mg_per_100g": 16
+    },
+    "consumption_advice": "Safe for daily use: 1–2 tablespoons (10–20 g/day), preferably soaked in water, smoothies, or curd.",
+    "qa_facts": {
+      "calories": "486 kcal per 100 g (48.6 kcal per 10 g serving).",
+      "protein_fiber": "Rich in dietary fiber (34 g/100 g) and plant protein (17 g/100 g) with 0 g added sugar.",
+      "diabetes": "Diabetic-friendly: 0 g sugar, high soluble fiber (34 g/100 g) slows glucose absorption.",
+      "children": "Safe for children in small soaked portions (1 tsp–1 tbsp); always soak before serving to avoid choking hazard."
+    }
+  },
+  {
+    "id": "gopal-namkeen",
+    "barcode": "8908000861732",
+    "match_keywords": ["8908000861732", "gopal", "gopal snacks", "palmolein", "10013021000849"],
+    "brand_name": "Gopal Snacks Limited",
+    "product_name": "Gopal Namkeen (Refined Wheat Snack)",
+    "category": "Packaged Savoury Snack",
+    "physical_state": "solid",
+    "net_volume": "500 g",
+    "mrp": "Rs. 90",
+    "fssai_license": "10013021000849",
+    "ingredients": [
+      "Refined Wheat Flour (Maida)",
+      "Edible Vegetable Oil (Palmolein Oil)",
+      "Sugar"
+    ],
+    "allergens": ["Wheat", "Gluten", "Milk (May Contain)", "Tree Nuts (May Contain)", "Peanuts (May Contain)", "Sesame Seeds (May Contain)", "Mustard Seeds (May Contain)", "Soya (May Contain)"],
+    "nutritional_info": {
+      "serving_size": "20 g (20 Serves in this pack)",
+      "energy_kcal_per_100g": 543.0,
+      "protein_g_per_100g": 7.6,
+      "carbohydrates_g_per_100g": 56.4,
+      "total_sugar_g_per_100g": 11.54,
+      "added_sugar_g_per_100g": 10.96,
+      "total_fat_g_per_100g": 33.3,
+      "saturated_fat_g_per_100g": 16.7,
+      "trans_fat_g_per_100g": 0.1,
+      "sodium_mg_per_100g": 4.7,
+      "dietary_fiber_g_per_100g": 5.92
+    },
+    "consumption_advice": "Moderation advised (max 20 g serving, 1–2 times/week): high calorie density (543 kcal/100g), refined flour (Maida), and palmolein oil (16.7 g saturated fat/100g).",
+    "qa_facts": {
+      "calories": "543.0 kcal per 100 g (~108.6 kcal per 20 g serving).",
+      "allergens": "Contains Wheat (Gluten). May contain traces of Milk, Tree Nuts, Peanuts, Sesame, Mustard, and Soya.",
+      "diabetes": "Caution for diabetics: primary ingredients are Refined Wheat Flour (Maida) and 10.96 g added sugar per 100 g.",
+      "children": "Limit portion size for children due to refined flour (Maida), palmolein oil, and high saturated fat (16.7 g/100 g)."
+    }
+  },
+  {
+    "id": "magnesium-zinc-b6-tablets",
+    "barcode": "",
+    "match_keywords": ["368.7", "lysine hydrochloride", "ins 1202", "pyridoxine hydrochloride", "ins 460", "not for medicinal use"],
+    "brand_name": "Nutraceutical Supplement",
+    "product_name": "Magnesium, Zinc, Lysine & Vitamin B6 Tablets",
+    "category": "Dietary Supplement",
+    "physical_state": "solid",
+    "net_volume": "30 Tablets (2.807 g per 2 tablets)",
+    "mrp": null,
+    "fssai_license": null,
+    "ingredients": [
+      "Magnesium oxide (Magnesium aspartate, Magnesium oxide)",
+      "Diluent (INS 460(i))",
+      "Natural color (INS 171)",
+      "Artificial color (INS 172(ii), INS 110, INS 124)",
+      "Diluent (Maize Starch)",
+      "Coating agent (INS 464 & INS 462)",
+      "Stabilizer (INS 1202)",
+      "Glidant (INS 553(iii))",
+      "Lysine hydrochloride",
+      "Anti-Sticking agent (INS 470(iii))",
+      "Zinc (Zinc oxide)",
+      "Vitamin B6 (Pyridoxine hydrochloride)",
+      "Artificial flavour (Vanilla)",
+      "Nature identical flavour (Peppermint)"
+    ],
+    "allergens": [],
+    "nutritional_info": {
+      "serving_size": "2 tablets (2.807 g)",
+      "energy_kcal_per_serving": 6.93,
+      "carbohydrates_g_per_serving": 0.99,
+      "total_sugar_g_per_serving": 0.014,
+      "added_sugar_g_per_serving": 0.0,
+      "protein_g_per_serving": 0.74,
+      "total_fat_g_per_serving": 0.002,
+      "sodium_mg_per_serving": 7.50,
+      "magnesium_mg_per_serving": 368.7,
+      "zinc_mg_per_serving": 12,
+      "lysine_hcl_mg_per_serving": 20,
+      "vitamin_b6_mg_per_serving": 1.9
+    },
+    "consumption_advice": "Take strictly as per Recommended Usage Level (2 tablets/day). Contains synthetic azo dyes INS 110 (Sunset Yellow) and INS 124 (Ponceau 4R); not for medicinal use or young children without medical advice.",
+    "qa_facts": {
+      "calories": "6.93 kcal per serving (2 tablets / 2.807 g).",
+      "actives": "Delivers 368.7 mg Magnesium (83.79% RDA), 12 mg Zinc (70.59% RDA), 20 mg Lysine HCl, and 1.9 mg Vitamin B6 (100% RDA) per 2-tablet serving.",
+      "additives": "Contains synthetic azo food colors INS 110 and INS 124, Titanium Dioxide (INS 171), Iron Oxide (INS 172(ii)), and standard tablet excipients (INS 460(i), INS 464, INS 462, INS 1202, INS 553(iii), INS 470(iii)).",
+      "children": "Caution for young children: contains artificial azo dyes INS 110 & INS 124 (linked to hyperactivity sensitivity) and adult-level Magnesium (368.7 mg)."
+    }
+  },
+  {
+    "id": "gyan-classic-butter",
+    "barcode": "8908000911345",
+    "match_keywords": ["8908000911345", "gyan", "pasteurised table butter", "annatto", "ins 160b", "10012051000139"],
+    "brand_name": "Gyan (C.P. Milk & Food Products Pvt. Ltd.)",
+    "product_name": "Gyan Pasteurised Table Butter",
+    "category": "Dairy & Butter",
+    "physical_state": "solid",
+    "net_volume": "100 g",
+    "mrp": "Rs. 66",
+    "fssai_license": "10012051000139",
+    "ingredients": [
+      "Butter",
+      "Iodized Salt",
+      "Annatto (INS 160b)"
+    ],
+    "allergens": ["Milk"],
+    "nutritional_info": {
+      "serving_size": "20 g (Approx. 5 Servings)",
+      "energy_kcal_per_100g": 723.0,
+      "total_fat_g_per_100g": 80.0,
+      "saturated_fat_g_per_100g": 56.0,
+      "trans_fat_g_per_100g": 0.0,
+      "cholesterol_mg_per_100g": 100.0,
+      "protein_g_per_100g": 0.3,
+      "carbohydrates_g_per_100g": 0.4,
+      "total_sugar_g_per_100g": 0.4,
+      "added_sugar_g_per_100g": 0.0,
+      "sodium_mg_per_100g": 776.0,
+      "calcium_mg_per_100g": 16.5
+    },
+    "consumption_advice": "Use in small portions (10–20 g/day max). High in saturated fat (56 g/100 g) and sodium (776 mg/100 g); limit intake if managing cholesterol or hypertension.",
+    "qa_facts": {
+      "calories": "723.0 kcal per 100 g (~144.6 kcal per 20 g serving).",
+      "allergens": "Contains Milk (dairy allergen).",
+      "cardiac": "Caution for cardiac/hypertension profiles: 56 g saturated fat, 100 mg cholesterol, and 776 mg sodium per 100 g.",
+      "additives": "Uses Annatto (INS 160b), a natural plant-derived food colorant, plus iodized salt. 0 g trans fat and 0 g added sugar."
+    }
+  }
+]
