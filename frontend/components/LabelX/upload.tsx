@@ -369,7 +369,9 @@ export function UploadPage({ onEnter }: { onEnter: (v: View) => void }) {
         lensConditions.push("asthma");
       }
 
-      const res = await fetch("/api/chat", {
+      const directBackend = process.env.NEXT_PUBLIC_BACKEND_URL;
+      const chatUrl = directBackend ? `${directBackend.replace(/\/$/, "")}/analyze` : "/api/chat";
+      const res = await fetch(chatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
